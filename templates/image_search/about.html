@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}AI图搜图 - 关于{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-info-circle me-2"></i>关于AI图搜图</h4>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="fas fa-search fa-3x text-primary mb-3"></i>
+                    <h3>AI图搜图 - 智能图片搜索系统</h3>
+                    <p class="lead">基于DINOv2视觉模型的深度学习图片搜索平台</p>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-bullseye me-2"></i>系统目标</h5>
+                        <p>本系统旨在提供一个基于深度学习的图片搜索解决方案，通过先进的视觉模型理解图片内容，实现精准的相似图片检索。</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-lightbulb me-2"></i>技术特点</h5>
+                        <ul>
+                            <li>使用Facebook的DINOv2视觉模型</li>
+                            <li>基于余弦相似度的向量搜索</li>
+                            <li>支持大规模图片库检索</li>
+                            <li>Web界面友好易用</li>
+                            <li>支持搜索历史重新执行</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>工作原理</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <div class="p-3">
+                                    <div class="mb-3">
+                                        <i class="fas fa-upload fa-2x text-primary"></i>
+                                    </div>
+                                    <h6>1. 上传图片</h6>
+                                    <small class="text-muted">用户上传查询图片</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3">
+                                    <div class="mb-3">
+                                        <i class="fas fa-brain fa-2x text-success"></i>
+                                    </div>
+                                    <h6>2. 特征提取</h6>
+                                    <small class="text-muted">DINOv2提取视觉特征</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3">
+                                    <div class="mb-3">
+                                        <i class="fas fa-search fa-2x text-warning"></i>
+                                    </div>
+                                    <h6>3. 相似度计算</h6>
+                                    <small class="text-muted">计算余弦相似度</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3">
+                                    <div class="mb-3">
+                                        <i class="fas fa-image fa-2x text-danger"></i>
+                                    </div>
+                                    <h6>4. 结果展示</h6>
+                                    <small class="text-muted">按相似度排序展示</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-code-branch me-2"></i>技术栈</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h6>后端技术</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="fab fa-python text-primary me-2"></i>Python 3.8+</li>
+                                    <li><i class="fas fa-server text-success me-2"></i>Django 4.x</li>
+                                    <li><i class="fas fa-calculator text-warning me-2"></i>NumPy</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>AI模型</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-robot text-info me-2"></i>DINOv2 (Facebook)</li>
+                                    <li><i class="fas fa-project-diagram text-secondary me-2"></i>Vision Transformer</li>
+                                    <li><i class="fas fa-vector-square text-danger me-2"></i>768维特征向量</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>前端技术</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="fab fa-html5 text-danger me-2"></i>HTML5</li>
+                                    <li><i class="fab fa-css3-alt text-primary me-2"></i>CSS3</li>
+                                    <li><i class="fab fa-js-square text-warning me-2"></i>JavaScript</li>
+                                    <li><i class="fab fa-bootstrap text-purple me-2"></i>Bootstrap 5</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-exclamation-circle me-2"></i>使用说明</h5>
+                    <ul class="mb-0">
+                        <li>确保已提取特征向量（运行批处理脚本）</li>
+                        <li>上传图片大小不超过50MB</li>
+                        <li>系统支持JPG、PNG、BMP等常见格式</li>
+                        <li>搜索结果按相似度从高到低排序</li>
+                        <li>可在搜索历史中重新执行之前的搜索</li>
+                    </ul>
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="{% url 'search_upload' %}" class="btn btn-primary me-2">
+                        <i class="fas fa-search me-2"></i>开始搜索
+                    </a>
+                    <a href="{% url 'search_history' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-history me-2"></i>查看搜索历史
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

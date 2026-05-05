@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI图搜图 - 搜索结果{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0"><i class="fas fa-search me-2"></i>搜索结果</h4>
+                    {% if search_type %}
+                    <small class="opacity-75">
+                        <i class="fas fa-{% if search_type == 'upload' %}upload{% else %}images{% endif %} me-1"></i>
+                        {% if search_type == 'upload' %}上传搜索{% else %}示例搜索{% endif %}
+                        {% if request.path|slice:'-1' == '/' %}（历史记录）{% endif %}
+                    </small>
+                    {% endif %}
+                </div>
+                <span class="badge bg-light text-dark">
+                    <i class="fas fa-clock me-1"></i>{{ search_time }}秒
+                </span>
+            </div>
+            <div class="card-body">
+                {% if success %}
+                    <!-- 查询图片区域 -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0"><i class="fas fa-image me-2"></i>查询图片</h6>
+                                </div>
+                                <div class="card-body text-center">
+                                    {% if query_image_url %}
+                                        <div class="mb-3">
+                                            <img src="{{ query_image_url }}"
+                                                 alt="{{ query_image_name }}"
+                                                 class="img-fluid rounded border"
+                                                 style="max-height: 200px; max-width: 100%;"
+                                                 onerror="this.onerror=null; this.src='https://placehold.co/300x200/eee/444?text=图片加载失败';">
+                                        </div>
+                                        <p class="mb-1">
+                                            <small class="text-muted">
+                                                <i class="fas fa-file-image me-1"></i>
+                                                {{ query_image_name|truncatechars:30 }}
+                                            </small>
+                                        </p>
+                                        {% if 'media/temp_uploads' in query_image_url %}
+                                        <p class="mb-0">
+                                            <small class="text-warning">
+                                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                                上传图片（临时文件）
+                                            </small>
+                                        </p>
+                                        {% endif %}
+                                    {% else %}
+                                        <div class="py-5 text-center">
+                                            <i class="fas fa-image fa-3x text-muted mb-3"></i>
+                                            <p class="text-muted">查询图片: {{ query_image_name }}</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>搜索信息</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-6">
+                                            <h3 class="text-primary">{{ total_results }}</h3>
+                                            <small class="text-muted">搜索结果</small>
+                                        </div>
+                                        <div class="col-6">
+                                            <h3 class="text-success">
+                                                {% if results.0.similarity %}
+                                                    {{ results.0.similarity|floatformat:3 }}
+                                                {% else %}
+                                                    1.000
+                                                {% endif %}
+                                            </h3>
+                                            <small class="text-muted">最高相似度</small>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="text-center">
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            搜索用时: {{ search_time }}秒
+                                        </small>
+                                    </div>
+                                    {% if request.path|slice:'-1' == '/' %}
+                                    <div class="text-center mt-2">
+                                        <small class="text-warning">
+                                            <i class="fas fa-history me-1"></i>
+                                            这是历史搜索结果
+                                        </small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 结果列表标题 -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>
+                            <i class="fas fa-images me-2 text-primary"></i>
+                            相似图片
+                            <span class="badge bg-primary rounded-pill">{{ results|length }}</span>
+                        </h5>
+                        {% if request.path|slice:'-1' == '/' %}
+                        <span class="badge bg-warning">
+                            <i class="fas fa-history me-1"></i>历史记录
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- 图片列表 -->
+                    <div class="row">
+                        {% for result in results %}
+                            <div class="col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="position-relative">
+                                        {% if result.image_url %}
+                                        <img
+                                            src="{{ result.image_url }}"
+                                            alt="{{ result.image_name }}"
+                                            class="card-img-top"
+                                            style="height: 120px; object-fit: cover;"
+                                            loading="lazy"
+                                            onerror="this.onerror=null; this.src='https://via.placeholder.com/200x120/eee/444?text=图片加载中';"
+                                        >
+                                        {% else %}
+                                    <!-- 如果没有 image_url，回退到原来的逻辑 -->
+                                            <img
+                                            src="{% static 'images/' %}{{ result.image_name|urlencode }}"
+                                            alt="{{ result.image_name }}"
+                                            class="card-img-top"
+                                            style="height: 120px; object-fit: cover;"
+                                            loading="lazy"
+                                            onerror="this.onerror=null; this.src='https://via.placeholder.com/200x120/eee/444?text=图片未找到';"
+                                        >
+                                        {% endif %}
+                                        <div class="position-absolute top-0 start-0 m-1">
+                                            <span class="badge bg-success">
+                                                {{ result.similarity|floatformat:3 }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-2">
+                                        <small class="d-block text-truncate" title="{{ result.image_name }}">
+                                            {{ result.image_name|truncatechars:15 }}
+                                        </small>
+                                        <small class="text-muted d-block mt-1">
+                                            相似度: <strong>{{ result.similarity|floatformat:3 }}</strong>
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="col-12 text-center py-5">
+                                <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                                <h4 class="text-muted">未找到相似图片</h4>
+                                <p class="text-muted">请尝试其他搜索条件</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- 结果数量提示 -->
+                    {% if total_results > results|length %}
+                        <div class="alert alert-light text-center mt-3">
+                            <small>
+                                <i class="fas fa-info-circle me-1"></i>
+                                {% if request.path|slice:'-1' == '/' %}
+                                    历史记录中保存了 {{ results|length }} 个结果，原始搜索共找到 {{ total_results }} 个相似图片
+                                {% else %}
+                                    显示前 {{ results|length }} 个结果，共 {{ total_results }} 个相似图片
+                                {% endif %}
+                            </small>
+                        </div>
+                    {% endif %}
+
+                    <!-- 操作按钮 -->
+                    <div class="text-center mt-4 pt-3 border-top">
+                        {% if request.path|slice:'-1' == '/' %}
+                            <!-- 历史结果页面的操作按钮 -->
+                            <a href="{% url 'search_history' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-history me-2"></i>返回历史记录
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'search_upload' %}" class="btn btn-primary {% if request.path|slice:'-1' == '/' %}ms-2{% endif %}">
+                            <i class="fas fa-upload me-2"></i>上传新图片
+                        </a>
+                        <a href="{% url 'search_example' %}" class="btn btn-outline-primary ms-2">
+                            <i class="fas fa-images me-2"></i>选择示例
+                        </a>
+                        <a href="{% url 'search_history' %}" class="btn btn-outline-secondary ms-2">
+                            <i class="fas fa-history me-2"></i>查看历史
+                        </a>
+                    </div>
+                {% else %}
+                    <!-- 错误提示 -->
+                    <div class="text-center py-5">
+                        <i class="fas fa-exclamation-triangle fa-4x text-danger mb-3"></i>
+                        <h4 class="text-danger mb-3">搜索失败</h4>
+                        <div class="alert alert-warning mx-auto" style="max-width: 600px;">
+                            <p class="mb-0">{{ error|default:"未知错误，请重试" }}</p>
+                        </div>
+                        <div class="mt-4">
+                            <a href="{% url 'search_upload' %}" class="btn btn-primary me-2">
+                                <i class="fas fa-redo me-2"></i>重新尝试
+                            </a>
+                            <a href="{% url 'search_history' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-history me-2"></i>查看历史记录
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card-img-top {
+        border-bottom: 1px solid #eee;
+    }
+
+    .card {
+        transition: transform 0.2s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .badge.bg-success {
+        background: linear-gradient(45deg, #28a745, #20c997);
+    }
+
+    .badge.bg-warning {
+        background: linear-gradient(45deg, #ffc107, #fd7e14);
+    }
+</style>
+{% endblock %}

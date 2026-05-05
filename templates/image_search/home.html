@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}AI图搜图 - 首页{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4 fw-bold mb-4">AI智能图片搜索系统</h1>
+        <p class="lead mb-4">基于DINOv2视觉模型，通过深度学习理解图片内容，实现精准的相似图片搜索。上传一张图片，即可在15000+图片库中找到最相似的结果。</p>
+
+        <div class="d-grid gap-3 d-md-flex justify-content-center">
+            <a href="{% url 'search_upload' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-upload me-2"></i>上传图片搜索
+            </a>
+            <a href="{% url 'search_example' %}" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-images me-2"></i>选择示例搜索
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="feature-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h4 class="card-title">深度学习</h4>
+                <p class="card-text">使用Facebook的DINOv2视觉模型，能够深度理解图片的语义内容，超越传统特征匹配。</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h4 class="card-title">快速搜索</h4>
+                <p class="card-text">基于余弦相似度的向量搜索，毫秒级响应，支持海量图片库的实时检索。</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="feature-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <h4 class="card-title">大数据支持</h4>
+                <p class="card-text">当前系统包含 {{ stats.count|default:0 }} 张图片，支持持续扩展，满足大规模搜索需求。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-history me-2"></i>最近搜索</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_searches %}
+                    <div class="list-group">
+                        {% for search in recent_searches %}
+                            <div class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ search.query_image_name|truncatechars:30 }}</h6>
+                                    <small>{{ search.search_time|timesince }}前</small>
+                                </div>
+                                <small class="text-muted">
+                                    <i class="fas fa-hashtag me-1"></i>{{ search.results_count }}个结果
+                                    {% if search.user_ip %}
+                                        <i class="fas fa-user ms-3 me-1"></i>{{ search.user_ip }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-3">暂无搜索历史</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-images me-2"></i>图片预览</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for image in sample_images|slice:":6" %}
+                        <div class="col-4 mb-3">
+                            <div class="image-card">
+                                <img src="/static/images/{{ image }}" alt="{{ image }}"
+                                     onerror="this.src='https://via.placeholder.com/300x200?text=Image'"
+                                     class="img-fluid rounded">
+                                <div class="image-overlay">
+                                    <small>{{ image|truncatechars:15 }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="col-12">
+                            <p class="text-muted text-center py-3">暂无图片预览</p>
+                        </div>
+                    {% endfor %}
+                </div>
+                {% if sample_images %}
+                    <div class="text-center mt-3">
+                        <a href="{% url 'search_example' %}" class="btn btn-outline-success">
+                            <i class="fas fa-eye me-2"></i>查看更多图片
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

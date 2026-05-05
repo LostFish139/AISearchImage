@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI图搜图 - 示例搜索{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <!-- 搜索操作栏 -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0"><i class="fas fa-images me-2 text-primary"></i>示例图片库</h4>
+                        <p class="text-muted mb-0">共 {{ total_images }} 张图片</p>
+                    </div>
+                    <div class="btn-group">
+                        <a href="{% url 'search_upload' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-upload me-2"></i>上传搜索
+                        </a>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-home me-2"></i>返回首页
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图片选择表单 -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-search me-2"></i>选择图片进行搜索</h5>
+            </div>
+            <div class="card-body">
+                {% if not page_obj.object_list %}
+                    <!-- 无图片时的提示 -->
+                    <div class="text-center py-5">
+                        <i class="fas fa-image fa-4x text-muted mb-4"></i>
+                        <h4 class="text-muted mb-3">暂无示例图片</h4>
+                        <p class="text-muted mb-4">请将图片文件放入 <code>static/images/</code> 目录</p>
+                        <a href="{% url 'system_status' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-info-circle me-2"></i>查看系统状态
+                        </a>
+                    </div>
+                {% else %}
+                    <form method="post" action="{% url 'search_example' %}" id="searchForm">
+                        {% csrf_token %}
+
+                        <!-- 图片选择网格 -->
+                        <div class="row g-3 mb-4" id="imageGrid">
+                            {% for image in page_obj.object_list %}
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                                <div class="image-select-card">
+                                    <input type="radio" name="example_image"
+                                           id="image_{{ forloop.counter }}"
+                                           value="{{ image }}"
+                                           class="image-radio"
+                                           {% if forloop.first %}checked{% endif %}>
+                                    <label for="image_{{ forloop.counter }}" class="image-label">
+                                        <div class="image-container">
+                                            <!-- 使用urlencode处理特殊字符 -->
+                                            <img src="{% static 'images/' %}{{ image|urlencode }}"
+                                                 alt="{{ image }}"
+                                                 class="img-fluid"
+                                                 onerror="this.onerror=null; this.src='{% static 'images/placeholder.jpg' %}'; this.alt='图片加载失败'">
+                                            <div class="image-overlay">
+                                                <div class="image-name">{{ image|truncatechars:20 }}</div>
+                                                <div class="image-check">
+                                                    <i class="fas fa-check-circle"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- 分页控制 -->
+                        {% if page_obj.has_other_pages %}
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <p class="mb-0">
+                                    显示 {{ page_obj.start_index }} - {{ page_obj.end_index }}
+                                    条，共 {{ page_obj.paginator.count }} 条
+                                </p>
+                            </div>
+                            <nav aria-label="图片分页">
+                                <ul class="pagination pagination-sm mb-0">
+                                    {% if page_obj.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page=1" title="第一页">
+                                                <i class="fas fa-angle-double-left"></i>
+                                            </a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}" title="上一页">
+                                                <i class="fas fa-angle-left"></i>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+
+                                    {% for num in page_obj.paginator.page_range %}
+                                        {% if num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+                                            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% if page_obj.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ page_obj.next_page_number }}" title="下一页">
+                                                <i class="fas fa-angle-right"></i>
+                                            </a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" title="最后一页">
+                                                <i class="fas fa-angle-double-right"></i>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                        {% endif %}
+
+                        <!-- 提交按钮 -->
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg px-5" id="searchBtn">
+                                <i class="fas fa-search me-2"></i>
+                                <span>搜索相似图片</span>
+                                <span class="spinner-border spinner-border-sm d-none ms-2" id="searchSpinner"></span>
+                            </button>
+                        </div>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 使用说明 -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2 text-info"></i>使用说明</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-mouse-pointer me-2 text-primary"></i>操作步骤</h6>
+                        <ol class="ps-3">
+                            <li>从图片库中选择一张图片（点击图片即可选择）</li>
+                            <li>点击"搜索相似图片"按钮</li>
+                            <li>系统将自动分析并返回相似图片结果</li>
+                            <li>在结果页面可以查看相似度评分和详细信息</li>
+                        </ol>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-lightbulb me-2 text-warning"></i>搜索技巧</h6>
+                        <ul class="ps-3">
+                            <li>选择特征明显的图片效果更好</li>
+                            <li>图片清晰度会影响搜索结果准确性</li>
+                            <li>系统支持JPG、PNG、GIF等多种格式</li>
+                            <li>使用分页浏览更多示例图片</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* 图片选择卡片样式 */
+    .image-select-card {
+        position: relative;
+        height: 100%;
+    }
+
+    .image-radio {
+        display: none;
+    }
+
+    .image-label {
+        display: block;
+        cursor: pointer;
+        height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .image-container {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid #e9ecef;
+        background: #f8f9fa;
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .image-container img {
+        max-height: 100%;
+        max-width: 100%;
+        object-fit: contain;
+        transition: transform 0.3s ease;
+    }
+
+    .image-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(transparent, rgba(0,0,0,0.7));
+        padding: 8px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+
+    .image-name {
+        color: white;
+        font-size: 12px;
+        font-weight: 500;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .image-check {
+        color: white;
+        font-size: 16px;
+        opacity: 0;
+        transform: scale(0.8);
+        transition: all 0.3s ease;
+    }
+
+    /* 选中状态 */
+    .image-radio:checked + .image-label .image-container {
+        border-color: var(--primary-color);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+
+    .image-radio:checked + .image-label .image-container img {
+        transform: scale(0.95);
+    }
+
+    .image-radio:checked + .image-label .image-overlay {
+        opacity: 1;
+    }
+
+    .image-radio:checked + .image-label .image-check {
+        opacity: 1;
+        transform: scale(1);
+        color: #4cd964;
+    }
+
+    /* 悬停效果 */
+    .image-label:hover .image-container {
+        border-color: #adb5bd;
+        transform: translateY(-2px);
+    }
+
+    .image-label:hover .image-overlay {
+        opacity: 1;
+    }
+
+    /* 分页样式 */
+    .pagination .page-item.active .page-link {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+    /* 响应式调整 */
+    @media (max-width: 768px) {
+        .image-container {
+            height: 150px;
+        }
+
+        .btn-lg {
+            padding: 0.5rem 1.5rem;
+            font-size: 1rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .image-container {
+            height: 120px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // 表单提交时显示加载状态
+        $('#searchForm').on('submit', function() {
+            $('#searchBtn').prop('disabled', true);
+            $('#searchSpinner').removeClass('d-none');
+            $('#searchBtn span').first().text('正在搜索...');
+        });
+
+        // 图片点击选择效果
+        $('.image-label').on('click', function() {
+            $('.image-check i').removeClass('fa-check-circle').addClass('fa-circle');
+            $(this).find('.image-check i').removeClass('fa-circle').addClass('fa-check-circle');
+        });
+
+        // 添加键盘快捷键支持
+        $(document).on('keydown', function(e) {
+            // 回车键提交表单
+            if (e.key === 'Enter' && !$('input:focus, textarea:focus').length) {
+                $('#searchForm').submit();
+            }
+        });
+
+        // 图片加载失败处理
+        $('img').on('error', function() {
+            if (!$(this).attr('data-error-handled')) {
+                $(this).attr('data-error-handled', 'true');
+                $(this).attr('src', '{% static "images/placeholder.jpg" %}');
+                $(this).attr('alt', '图片加载失败');
+            }
+        });
+    });
+</script>
+{% endblock %}

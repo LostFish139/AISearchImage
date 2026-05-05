@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI图搜图 - 搜索历史{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-history me-2"></i>搜索历史</h4>
+            </div>
+            <div class="card-body">
+                {% if has_history %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th><i class="fas fa-search me-1"></i>搜索类型</th>
+                                    <th><i class="fas fa-image me-1"></i>查询内容</th>
+                                    <th><i class="fas fa-list-ol me-1"></i>结果数量</th>
+                                    <th><i class="fas fa-clock me-1"></i>搜索时间</th>
+                                    <th><i class="fas fa-stopwatch me-1"></i>用时</th>
+                                    <th><i class="fas fa-cogs me-1"></i>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for history in page_obj.object_list %}
+                                <tr>
+                                    <td>{{ history.id }}</td>
+                                    <td>
+                                        <span class="badge {% if history.query_type == '上传搜索' %}bg-primary{% else %}bg-info{% endif %}">
+                                            <i class="fas fa-{% if history.query_type == '上传搜索' %}upload{% else %}images{% endif %} me-1"></i>
+                                            {{ history.query_type }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="text-truncate d-inline-block" style="max-width: 200px;"
+                                              title="{{ history.query_content }}">
+                                            {{ history.query_content|truncatechars:30 }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary rounded-pill">
+                                            {{ history.result_count }}个
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ history.search_time }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">{{ history.duration }}</span>
+                                    </td>
+                                    <td>
+                                        <!-- 重新查看搜索结果按钮（适用于所有类型） -->
+                                        <a href="{% url 'show_history_result' history.id %}"
+                                           class="btn btn-sm btn-outline-primary history-action-btn"
+                                           title="查看搜索结果">
+                                            <i class="fas fa-redo"></i>
+                                        </a>
+
+                                        <!-- 示例搜索的查看图片按钮 -->
+                                        {% if history.action_type == 'example' %}
+                                            <a href="{% static 'images/' %}{{ history.image_filename|default:history.query_content|urlencode }}"
+                                               target="_blank"
+                                               class="btn btn-sm btn-outline-info history-action-btn"
+                                               title="查看原图">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        {% endif %}
+
+                                        <!-- 上传搜索的上传新图片按钮 -->
+                                        {% if history.action_type == 'upload' %}
+                                            <a href="{% url 'search_upload' %}"
+                                               class="btn btn-sm btn-outline-success history-action-btn"
+                                               title="上传新图片">
+                                                <i class="fas fa-upload"></i>
+                                            </a>
+                                        {% endif %}
+
+                                        <!-- 示例搜索的选择新图片按钮 -->
+                                        {% if history.action_type == 'example' %}
+                                            <a href="{% url 'search_example' %}"
+                                               class="btn btn-sm btn-outline-success history-action-btn"
+                                               title="选择新图片">
+                                                <i class="fas fa-images"></i>
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页 -->
+                    {% if page_obj.has_other_pages %}
+                    <nav aria-label="历史记录分页">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1" title="第一页">
+                                        <i class="fas fa-angle-double-left"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}" title="上一页">
+                                        <i class="fas fa-angle-left"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+                                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}" title="下一页">
+                                        <i class="fas fa-angle-right"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" title="最后一页">
+                                        <i class="fas fa-angle-double-right"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+
+                    <!-- 统计信息 -->
+                    <div class="alert alert-info mt-3">
+                        <div class="row">
+                            <div class="col-md-3 text-center">
+                                <h5 class="mb-0">{{ total_histories }}</h5>
+                                <small class="text-muted">总记录数</small>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <h5 class="mb-0">{{ page_obj.paginator.num_pages }}</h5>
+                                <small class="text-muted">总页数</small>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <h5 class="mb-0">{{ page_obj.number }}</h5>
+                                <small class="text-muted">当前页</small>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <h5 class="mb-0">50</h5>
+                                <small class="text-muted">最大保存数</small>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-history fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted mb-3">暂无搜索历史</h4>
+                        <p class="text-muted mb-4">进行搜索后，您的搜索记录将会显示在这里</p>
+                        <div class="mt-4">
+                            <a href="{% url 'search_upload' %}" class="btn btn-primary me-2">
+                                <i class="fas fa-upload me-2"></i>上传图片搜索
+                            </a>
+                            <a href="{% url 'search_example' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-images me-2"></i>选择示例搜索
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 操作说明 -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>说明</h5>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li>点击 <i class="fas fa-redo text-primary"></i> 按钮可以查看历史搜索结果</li>
+                    <li>点击 <i class="fas fa-eye text-info"></i> 按钮可以查看示例图片</li>
+                    <li>点击 <i class="fas fa-upload text-success"></i> 按钮可以上传新图片搜索</li>
+                    <li>点击 <i class="fas fa-images text-success"></i> 按钮可以选择新示例图片搜索</li>
+                    <li>搜索历史会自动保存最近50条记录</li>
+                    <li>记录包含搜索时间、类型、查询内容和结果数量</li>
+                    <li>历史数据保存在 <code>search_history.json</code> 文件中</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

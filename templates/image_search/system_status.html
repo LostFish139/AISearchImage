@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}AI图搜图 - 系统状态{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-chart-bar me-2"></i>系统状态</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-database me-2"></i>数据统计</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        特征向量数量
+                                        <span class="badge bg-primary rounded-pill">
+                                            {% if features_dir_exists %}
+                                                {{ feature_count }}
+                                            {% else %}
+                                                目录不存在
+                                            {% endif %}
+                                        </span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        原始图片数量
+                                        <span class="badge bg-primary rounded-pill">
+                                            {% if images_dir_exists %}
+                                                {{ image_count }}
+                                            {% else %}
+                                                目录不存在
+                                            {% endif %}
+                                        </span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        模型文件
+                                        <span class="badge {% if model_exists %}bg-success{% else %}bg-danger{% endif %} rounded-pill">
+                                            {% if model_exists %}已存在{% else %}缺失{% endif %}
+                                        </span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-folder me-2"></i>目录状态</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        特征目录 (features/)
+                                        <span class="badge {% if features_dir_exists %}bg-success{% else %}bg-danger{% endif %} rounded-pill">
+                                            {% if features_dir_exists %}存在{% else %}缺失{% endif %}
+                                        </span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        图片目录 (downloaded_images/)
+                                        <span class="badge {% if images_dir_exists %}bg-success{% else %}bg-danger{% endif %} rounded-pill">
+                                            {% if images_dir_exists %}存在{% else %}缺失{% endif %}
+                                        </span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        静态目录 (static/images/)
+                                        <span class="badge {% if features_dir_exists %}bg-success{% else %}bg-warning{% endif %} rounded-pill">
+                                            已创建
+                                        </span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>系统信息</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>技术栈</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-check text-success me-2"></i>后端: Django 4.x</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>AI模型: DINOv2</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>前端: Bootstrap 5</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>数据处理: NumPy</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>系统要求</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-memory me-2"></i>内存: 推荐8GB+</li>
+                                    <li><i class="fas fa-hdd me-2"></i>存储: 特征文件约15GB</li>
+                                    <li><i class="fas fa-microchip me-2"></i>CPU: 推荐4核+</li>
+                                    <li><i class="fas fa-sync me-2"></i>Python: 3.8+</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="{% url 'home' %}" class="btn btn-primary">
+                        <i class="fas fa-home me-2"></i>返回首页
+                    </a>
+                    {% if not features_dir_exists %}
+                        <button class="btn btn-warning ms-2" onclick="alert('请先运行批处理脚本提取特征向量')">
+                            <i class="fas fa-exclamation-triangle me-2"></i>缺少特征数据
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
